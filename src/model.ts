@@ -25,6 +25,9 @@ export type Timer = {
   task: string;
 };
 export type Data = {
+  theme?:string;
+  reducedMotion?:boolean;
+  presentPrompt?:boolean;
   goals?: string[];
   name: string;
   days: Record<string, Day>;

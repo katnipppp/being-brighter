@@ -1,0 +1,103 @@
+.profile-links {
+  margin-top: 16px;
+}
+.profile-links button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  padding: 13px 9px;
+  gap: 13px;
+  border-radius: 12px;
+}
+.profile-links button:hover {
+  background: var(--light);
+}
+.profile-links svg {
+  color: var(--green);
+}
+.profile-links svg:nth-child(2) {
+  margin-left: auto;
+}
+.profile-links button:last-child {
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+}
+.back-profile {
+  margin-top: 12px;
+}
+.themes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 20px;
+}
+.themes button {
+  padding: 13px 7px;
+  font-size: 14px;
+  background: var(--light);
+  color: var(--green);
+  border-radius: 14px;
+}
+.themes button[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--green);
+}
+.themes span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--green);
+  flex: none;
+}
+[data-theme="Soft sage"] {
+  --green: #34745a;
+  --light: #e8f2e8;
+}
+[data-theme="Warm sand"] {
+  --green: #88572f;
+  --light: #faebd9;
+}
+[data-theme="Ocean blue"] {
+  --green: #23618b;
+  --light: #dfedf9;
+}
+[data-theme="Lavender"] {
+  --green: #695094;
+  --light: #eee7f9;
+}
+[data-theme="Sunset coral"] {
+  --green: #a44535;
+  --light: #ffe5da;
+}
+[data-theme="Forest"] {
+  --green: #285432;
+  --light: #dbeacb;
+}
+[data-theme="Slate"] {
+  --green: #415569;
+  --light: #e2e9ef;
+}
+[data-theme="Rose"] {
+  --green: #933d63;
+  --light: #fbe5ee;
+}
+body[data-theme]:not([data-theme="Soft sage"]) {
+  background: color-mix(in srgb, var(--light) 40%, white);
+}
+body[data-theme]:not([data-theme="Soft sage"])
+  :is(.primary, .checkbox[aria-checked="true"]) {
+  background: var(--green);
+}
+body[data-theme]:not([data-theme="Soft sage"])
+  :is(.avatar, .add, nav button[aria-current], nav button:hover, .badge) {
+  background: var(--light);
+  color: var(--green);
+}
+body[data-theme]:not([data-theme="Soft sage"]) .hero {
+  background: linear-gradient(115deg, var(--light), #fff8e4);
+}
+body[data-motion="reduced"] *,
+body[data-motion="reduced"] *::before,
+body[data-motion="reduced"] *::after {
+  animation: none !important;
+  transition: none !important;
+}

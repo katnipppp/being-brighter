@@ -40,18 +40,24 @@ test("separate account, one-tap daily check-in and returning sign-in", async ({
   await click("Save check-in");
   await expect(page.getByRole("timer")).toHaveText("45:00");
   await click("Profile and privacy");
-  await expect(button("Study with more focus")).toHaveAttribute(
-    "aria-pressed",
-    "true",
-  );
-  await click("Understand my moods");
+  await expect(page.getByText("What would you like help with?")).toHaveCount(0);
+  await click("My profile");
+  await expect(button("Study with more focus")).toHaveCount(0);
   await click("Save profile");
+  await click("Profile and privacy");
+  await click("Achievements");
+  await expect(page.getByRole("progressbar")).toHaveCount(20);
+  await click("Profile and privacy");
+  await click("My progress");
+  await expect(button("Insights")).toHaveAttribute("aria-pressed", "true");
+  await click("Profile and privacy");
+  await click("Appearance");
+  await click("Lavender");
   await page.reload();
   await click("Profile and privacy");
-  await expect(button("Understand my moods")).toHaveAttribute(
-    "aria-pressed",
-    "false",
-  );
+  await click("Appearance");
+  await expect(button("Lavender")).toHaveAttribute("aria-pressed", "true");
+  await click("Back to menu");
   await click("Sign out");
   await click("Sign in");
   await page.getByLabel("Email").fill(email);
@@ -128,6 +134,7 @@ test("check-in, adaptive plan, task, timer and privacy", async ({
     .getByRole("button", { name: "Reset timer" })
     .click();
   await click("Profile and privacy");
+  await click("Privacy");
   await click("Clear all data");
   await click("Yes, clear all data");
   await page.reload();

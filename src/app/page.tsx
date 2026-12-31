@@ -29,6 +29,7 @@ import {
   Clock3,
 } from "lucide-react";
 import { Face, Logo, Meadow, moods, Books } from "./art";
+import { ProfileMenu } from "./profile";
 import { Dialog } from "./dialog";
 import { starter, catalog } from "../pets";
 import { Animal } from "./animals";
@@ -192,7 +193,7 @@ function Dashboard({
 }) {
   const storage = "being-brighter-v1" + (user ? ":" + user.id : "");
   const [skipped, setSkipped] = useState("");
-  const [exitError, setExitError] = useState(false);
+  const [achieve, setAchieve] = useState(false);
 
   const [data, setData] = useState<Data>();
   const [error, setError] = useState(false);
@@ -206,7 +207,7 @@ function Dashboard({
   const [all, setAll] = useState(false);
   const [focusTask, setFocusTask] = useState("");
   const [override, setOverride] = useState<number>();
-  const [name, setName] = useState("");
+
   const [goals, setGoals] = useState<string[]>([]);
   const today = key(new Date(now));
   const date = tab === "Planner" && selected ? selected : today;
@@ -279,6 +280,15 @@ function Dashboard({
     }
   }, [timer, now]);
 
+  useEffect(() => {
+    const attrs = document.body.dataset;
+    attrs.theme = data?.theme ?? "Soft sage";
+    attrs.motion = data?.reducedMotion ? "reduced" : "default";
+    return () => {
+      delete attrs.theme;
+      delete attrs.motion;
+    };
+  }, [data?.theme, data?.reducedMotion]);
   if (!data)
     return (
       <main className="loading">
@@ -298,6 +308,7 @@ function Dashboard({
   }
   function go(next: Tab, when = "") {
     setTab(next);
+    setAchieve(false);
     setSelected(when);
     setAll(false);
     close();
@@ -361,10 +372,7 @@ function Dashboard({
         <section className="card account goal-setup">
           <small>Welcome to Being Brighter</small>
           <h1>What would you like help with?</h1>
-          <p>
-            Choose any that fit. You can change these later in Profile &amp;
-            privacy.
-          </p>
+          <p>Choose any that fit, or skip this step.</p>
           <GoalChoices values={goals} change={setGoals} />
           <button className="primary" onClick={() => update({ goals })}>
             Continue
@@ -376,9 +384,10 @@ function Dashboard({
       </Opening>
     );
   }
-  const meet = !pen.met && data.days[today]?.entry && !modal ? (
-    <WelcomePet close={() => update({ pen: { ...pen, met: true } })} />
-  ) : null;
+  const meet =
+    !pen.met && data.days[today]?.entry && !modal ? (
+      <WelcomePet close={() => update({ pen: { ...pen, met: true } })} />
+    ) : null;
   const preview = suggestion(draft);
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const firstName = data.name.trim().split(/\s+/)[0];
@@ -401,7 +410,11 @@ function Dashboard({
       <Opening help={help}>
         <section className="question">
           <Logo />
-          <h1>How was your day?</h1>
+          <h1>
+            {data.presentPrompt
+              ? "How are you feeling right now?"
+              : "How was your day?"}
+          </h1>
           <Faces value={0} select={(mood) => saveCheckin({ ...blank, mood })} />
           <button
             className="guest"
@@ -804,8 +817,6 @@ function Dashboard({
               className="avatar"
               aria-label="Profile and privacy"
               onClick={() => {
-                setName(data.name);
-                setGoals(data.goals ?? []);
                 setModal("profile");
               }}
             >
@@ -902,7 +913,14 @@ function Dashboard({
           </div>
         )}
         {focusPage && <div className="single narrow">{focus}</div>}
-        {tab === "Progress" && <Progress data={data} today={today} />}
+        {tab === "Progress" && (
+          <Progress
+            data={data}
+            today={today}
+            achieve={achieve}
+            setAchieve={setAchieve}
+          />
+        )}
         {tab === "Buddies" && (
           <Buddies
             pen={pen}
@@ -1081,53 +1099,18 @@ function Dashboard({
         </Dialog>
       )}
       {modal === "profile" && (
-        <Dialog title="Profile & privacy" close={close}>
-          <p className="note">{user ? user.email : "Guest profile"}</p>
-          <button
-            className="text"
-            onClick={async () => {
-              try {
-                await exit();
-              } catch {
-                setExitError(true);
-              }
-            }}
-          >
-            {user ? "Sign out" : "Back to welcome"}
-          </button>
-          {exitError && (
-            <p role="alert">Couldn’t sign out. Please try again.</p>
-          )}
-          <label>
-            First name
-            <input
-              value={name}
-              maxLength={24}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </label>
-          <p>
-            <strong>What would you like help with?</strong>
-          </p>
-          <GoalChoices values={goals} change={setGoals} />
-          <button
-            className="primary"
-            onClick={() => {
-              update({ name: name.trim(), goals });
-              close();
-            }}
-          >
-            Save profile
-          </button>
-          <p>
-            Tasks, check-ins and focus history are saved only in this browser,
-            not synced or encrypted by the app. Other people using this browser
-            profile can see them.
-          </p>
-          <button className="danger" onClick={() => setModal("clear")}>
-            <Trash2 size={16} /> Clear all data
-          </button>
-        </Dialog>
+        <ProfileMenu
+          data={data}
+          email={user?.email}
+          close={close}
+          clear={() => setModal("clear")}
+          update={update}
+          exit={exit}
+          progress={(achievements) => {
+            go("Progress");
+            setAchieve(achievements);
+          }}
+        />
       )}
       {modal === "clear" && (
         <Dialog title="Clear all data?" close={close}>
@@ -1143,7 +1126,7 @@ function Dashboard({
               setFocusTask("");
               setDraft(blank);
               setTask(undefined);
-              setName("");
+              setGoals([]);
               go("Home");
             }}
           >

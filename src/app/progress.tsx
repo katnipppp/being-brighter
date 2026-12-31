@@ -398,8 +398,17 @@ function Achievements({ data, today }: { data: Data; today: string }) {
     </>
   );
 }
-export function Progress({ data, today }: { data: Data; today: string }) {
-  const [achieve, setAchieve] = useState(false);
+export function Progress({
+  data,
+  today,
+  achieve,
+  setAchieve,
+}: {
+  data: Data;
+  today: string;
+  achieve: boolean;
+  setAchieve: (value: boolean) => void;
+}) {
   return (
     <div className="single reports">
       <h1>Progress</h1>
