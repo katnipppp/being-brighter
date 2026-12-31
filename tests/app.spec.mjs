@@ -1,4 +1,54 @@
 import { test, expect } from "@playwright/test";
+import { randomUUID } from "node:crypto";
+
+test("separate account, one-tap daily check-in and returning sign-in", async ({
+  page,
+}, info) => {
+  const button = (name) => page.getByRole("button", { name, exact: true });
+  const click = (name) => button(name).click();
+  const email = randomUUID() + "@example.invalid";
+  const password = randomUUID();
+  await page.goto("/");
+  await button("Create account").waitFor();
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await Promise.all(document.getAnimations().map((a) => a.finished));
+  });
+  await page.screenshot({
+    path: ".playwright/welcome-" + info.project.name + ".png",
+    fullPage: true,
+  });
+  await click("Create account");
+  await expect(page.getByText("How was your day?")).toHaveCount(0);
+  await page.getByLabel("First name").fill("Mira");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await click("Create account");
+  await expect(page.getByText("How was your day?")).toBeVisible({
+    timeout: 10000,
+  });
+  await expect(page.getByRole("navigation")).toHaveCount(0);
+  await click("Low");
+  await expect(page.getByRole("timer")).toHaveText("10:00");
+  await click("Add details");
+  await click("Energy 5");
+  await click("Save check-in");
+  await expect(page.getByRole("timer")).toHaveText("45:00");
+  await click("Profile and privacy");
+  await click("Sign out");
+  await click("Sign in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(password);
+  await click("Sign in");
+  await expect(page.getByRole("timer")).toHaveText("45:00");
+  await expect(page.getByRole("heading", { name: /Mira/ })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole("timer")).toHaveText("45:00");
+  await click("Profile and privacy");
+  await click("Sign out");
+  await click("Continue as guest");
+  await expect(page.getByText("How was your day?")).toBeVisible();
+});
 
 test("check-in, adaptive plan, task, timer and privacy", async ({
   page,
@@ -6,6 +56,11 @@ test("check-in, adaptive plan, task, timer and privacy", async ({
   const button = (name) => page.getByRole("button", { name, exact: true });
   const click = (name) => button(name).click();
   await page.goto("/");
+  await click("Continue as guest");
+  await expect(
+    page.getByRole("heading", { name: "How was your day?" }),
+  ).toBeVisible();
+  await click("Skip for now");
   await button("Good").waitFor();
   await page.evaluate(() => document.fonts.ready);
   await page.screenshot({
@@ -62,6 +117,8 @@ test("check-in, adaptive plan, task, timer and privacy", async ({
 test("custom session finishes and Pip remembers it", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
+  await page.getByRole("button", { name: "Continue as guest" }).click();
+  await page.getByRole("button", { name: "Skip for now" }).click();
   await page.getByLabel("Set focus duration").click();
   await page.getByLabel("Custom minutes").fill("1");
   await page.getByText("Set duration", { exact: true }).click();

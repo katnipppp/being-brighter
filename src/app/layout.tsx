@@ -1,6 +1,8 @@
 import "@fontsource-variable/nunito-sans";
 import "@fontsource-variable/fraunces";
+import "@fontsource/dancing-script/latin-600.css";
 import "./style.css";
+import "./opening.css";
 
 export const metadata = {
   title: "Being Brighter",

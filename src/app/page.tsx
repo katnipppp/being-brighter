@@ -43,7 +43,7 @@ import {
   type Entry,
 } from "../model";
 
-const storage = "being-brighter-v1";
+import { AccountGate, Opening } from "./opening";
 const tabs = [
   ["Home", House],
   ["Planner", CalendarDays],
@@ -52,14 +52,7 @@ const tabs = [
 ] as const;
 type Tab = (typeof tabs)[number][0];
 type Modal =
-  | "check"
-  | "task"
-  | "duration"
-  | "profile"
-  | "help"
-  | "clear"
-  | "complete"
-  | "stop";
+  "check" | "task" | "duration" | "profile" | "clear" | "complete" | "stop";
 const blank = { mood: 0, energy: 0, note: "" };
 const localDate = (day: string) => new Date(day + "T12:00:00");
 const format = (
@@ -133,6 +126,58 @@ function Faces({
 }
 
 export default function App() {
+  const [support, setSupport] = useState(false);
+  const help = () => setSupport(true);
+  return (
+    <>
+      <AccountGate help={help}>
+        {(user, exit) => (
+          <Dashboard
+            key={user?.id ?? "guest"}
+            user={user}
+            exit={exit}
+            help={help}
+          />
+        )}
+      </AccountGate>
+      {support && (
+        <Dialog title="Support" close={() => setSupport(false)}>
+          <p>
+            Being Brighter is a planning tool, not a crisis service. Nobody
+            monitors your check-ins.
+          </p>
+          <p>
+            If you’re in immediate danger, contact your local emergency
+            services. If you’d like to talk to someone, you can find support by
+            country.
+          </p>
+          <a
+            className="primary"
+            href="https://findahelpline.com/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Find a Helpline <ArrowUpRight size={17} />
+          </a>
+        </Dialog>
+      )}
+    </>
+  );
+}
+
+function Dashboard({
+  user,
+  exit,
+  help,
+}: {
+  user: { id: string; name: string; email: string } | null;
+  exit: () => Promise<void>;
+  help: () => void;
+}) {
+  const storage = "being-brighter-v1" + (user ? ":" + user.id : "");
+  const [skipped, setSkipped] = useState("");
+  const [exitError, setExitError] = useState(false);
+
   const [data, setData] = useState<Data>();
   const [error, setError] = useState(false);
   const [now, setNow] = useState(0);
@@ -157,13 +202,18 @@ export default function App() {
 
   useEffect(() => {
     const time = Date.now();
+    const start = initial(key(new Date(time)));
+    if (user) start.name = user.name;
+    try {
+      setSkipped(sessionStorage.getItem(storage + ":skip") ?? "");
+    } catch {}
     setNow(time);
     try {
       const saved = localStorage.getItem(storage);
-      setData(saved ? JSON.parse(saved) : initial(key(new Date(time))));
+      setData(saved ? JSON.parse(saved) : start);
     } catch {
       setError(true);
-      setData(initial(key(new Date(time))));
+      setData(start);
     }
     const tick = () => setNow(Date.now());
     function sync(event: StorageEvent) {
@@ -275,6 +325,40 @@ export default function App() {
   const firstName = data.name.trim().split(/\s+/)[0];
   const focusPage = tab === "Focus";
 
+  function saveCheckin(answer: Entry) {
+    save({
+      entry: answer,
+      minutes: undefined,
+      priorities: tasks
+        .filter((t) => !t.done)
+        .slice(0, suggestion(answer).count)
+        .map((t) => t.id),
+    });
+    setAll(false);
+    close();
+  }
+  if (tab === "Home" && !entry && skipped !== today && !timer && !modal) {
+    return (
+      <Opening help={help}>
+        <section className="question">
+          <Logo />
+          <h1>How was your day?</h1>
+          <Faces value={0} select={(mood) => saveCheckin({ ...blank, mood })} />
+          <button
+            className="guest"
+            onClick={() => {
+              setSkipped(today);
+              try {
+                sessionStorage.setItem(storage + ":skip", today);
+              } catch {}
+            }}
+          >
+            Skip for now
+          </button>
+        </section>
+      </Opening>
+    );
+  }
   const checkin = (
     <section className="card checkin">
       <div className="row">
@@ -286,7 +370,8 @@ export default function App() {
         </h2>
         {entry && (
           <button className="text" onClick={() => check(entry.mood)}>
-            <Pencil size={15} /> Edit
+            <Pencil size={15} />{" "}
+            {entry.energy || entry.note ? "Edit" : "Add details"}
           </button>
         )}
       </div>
@@ -578,7 +663,7 @@ export default function App() {
             ))}
           </nav>
           <div className="utilities">
-            <button className="help" onClick={() => setModal("help")}>
+            <button className="help" onClick={help}>
               <HeartPulse size={19} />
               Support
             </button>
@@ -766,21 +851,7 @@ export default function App() {
               ? "Your current timer won’t change."
               : "You can adjust this anytime."}
           </p>
-          <button
-            className="primary"
-            onClick={() => {
-              save({
-                entry: draft,
-                minutes: undefined,
-                priorities: tasks
-                  .filter((t) => !t.done)
-                  .slice(0, preview.count)
-                  .map((t) => t.id),
-              });
-              setAll(false);
-              close();
-            }}
-          >
+          <button className="primary" onClick={() => saveCheckin(draft)}>
             Save check-in
           </button>
           <small>All questions are optional. Saved in this browser only.</small>
@@ -892,6 +963,22 @@ export default function App() {
       )}
       {modal === "profile" && (
         <Dialog title="Profile & privacy" close={close}>
+          <p className="note">{user ? user.email : "Guest profile"}</p>
+          <button
+            className="text"
+            onClick={async () => {
+              try {
+                await exit();
+              } catch {
+                setExitError(true);
+              }
+            }}
+          >
+            {user ? "Sign out" : "Back to welcome"}
+          </button>
+          {exitError && (
+            <p role="alert">Couldn?t sign out. Please try again.</p>
+          )}
           <label>
             First name
             <input
@@ -923,7 +1010,8 @@ export default function App() {
         <Dialog title="Clear all data?" close={close}>
           <p>
             This permanently removes your name, plans, check-ins and timer
-            history from this browser.
+            history from this browser.{" "}
+            {user && "Your sign-in account will remain."}
           </p>
           <button
             className="danger"
@@ -941,27 +1029,6 @@ export default function App() {
           <button className="primary" onClick={close}>
             Cancel
           </button>
-        </Dialog>
-      )}
-      {modal === "help" && (
-        <Dialog title="Support" close={close}>
-          <p>
-            Being Brighter is a planning tool, not a crisis service. Nobody
-            monitors your check-ins.
-          </p>
-          <p>
-            If you’re in immediate danger, contact your local emergency
-            services. If you’d like to talk to someone, you can find support by
-            country.
-          </p>
-          <a
-            className="primary"
-            href="https://findahelpline.com/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Find a Helpline <ArrowUpRight size={17} />
-          </a>
         </Dialog>
       )}
       {modal === "complete" && (

@@ -8,7 +8,9 @@ Use Node.js 24 and npm. In a fresh checkout, run `npm ci`. Start with `npm run d
 
 ## Try it
 
-The first visit starts with Linda and three editable starter tasks. Click the initial in the header to change the name or clear all data. Click a task title to edit, prioritize or delete it.
+The animated welcome offers account creation, sign-in and guest access. Guest mode retains the previous local profile and starter tasks. Accounts start with separate browser storage. Use the dashboard initial to sign out, leave guest mode, edit the local display name or clear that profile's local data.
+
+The first check-in asks only “How was your day?” Choose a face to save and go straight to Home. Use **Add details** to add energy or notes. **Skip for now** opens Home without recording a mood and suppresses the prompt for the rest of that day in this tab. An existing check-in bypasses the prompt for that date.
 
 Choose a face, select energy and save. Energy 1–2 suggests one priority and 10 minutes; 3 suggests two and 25 minutes; 4–5 suggests three and 45 minutes. If energy is skipped, mood supplies the default. Show all tasks or use Planner to see everything. The timer settings let you override the suggestion; a running session is never shortened by a check-in.
 
@@ -16,7 +18,13 @@ Use Planner to select another date, review notes or schedule tasks. Finished ses
 
 ## Privacy and scope
 
-This is a local prototype, not a monitored or clinical service. Data is stored unencrypted in this browser profile’s local storage on the current origin. No account, remote database or backup is configured. Clearing site data loses the history. Test with fictional entries on shared devices.
+This is a local prototype, not a monitored or clinical service. The authentication API handles credentials and sessions only. Plans, focus history and check-ins are stored unencrypted in this browser profile’s local storage on the current origin. Sign-out does not erase or secure this local history. Clearing site data loses it. Use fictional entries on shared devices. Clearing local data does not delete the server account.
+
+## Authentication and deployment
+
+Better Auth handles email/password signup, login and cookie sessions under `/api/auth`. Development uses Node 24's SQLite support and creates a database and local signing secret under `%LOCALAPPDATA%\.being-brighter` on Windows or `~/.being-brighter` elsewhere. Browser tests create fictional accounts; use a separate `BRIGHTER_AUTH_DIR` on the test server to isolate them.
+
+For a production server, configure `BETTER_AUTH_URL` (canonical HTTPS origin), `BETTER_AUTH_SECRET` (a strong random server-only secret) and `BRIGHTER_AUTH_DIR` (absolute, private, persistent writable directory). Schema setup runs on first auth request. SQLite requires durable local disk on one host; use a managed database adapter instead on ephemeral hosts. Before a public launch, configure email verification and account recovery, and review privacy and data retention. No email service or cross-device planner sync is configured.
 
 ## Verification
 
