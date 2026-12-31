@@ -5,6 +5,7 @@ export type Task = {
   minutes: number;
   done: boolean;
   priority: boolean;
+  selfCare?: boolean;
 };
 export type Entry = { mood: number; energy: number; note: string };
 export type Day = {
@@ -13,6 +14,7 @@ export type Day = {
   minutes?: number;
   focused?: number;
   sessions?: number;
+  focusLog?: { minutes: number; buddy: string; coins: number; hour: number }[];
   priorities?: string[];
 };
 export type Timer = {
@@ -27,6 +29,7 @@ export type Data = {
   days: Record<string, Day>;
   timer?: Timer;
   pen: Pen;
+  unlocked?: Record<string, string>;
 };
 
 export function key(date: Date) {
@@ -52,6 +55,7 @@ export function initial(today: string): Data {
     minutes: [25, 10, 15][i],
     priority: i === 0,
     done: false,
+    selfCare: i === 1,
   }));
   return {
     name: "Linda",
@@ -99,20 +103,30 @@ export function finish(data: Data, now: number): Data {
   if (!timer?.end || timer.end > now) return data;
   const date = key(new Date(timer.end));
   const day = data.days[date] ?? { tasks: [] };
+  const pen = reward(
+    data.pen ?? starter(date, data.days, true),
+    timer.buddy ?? "Pip",
+    timer.duration,
+  );
   return {
     ...data,
     timer: undefined,
-    pen: reward(
-      data.pen ?? starter(date, data.days, true),
-      timer.buddy ?? "Pip",
-      timer.duration,
-    ),
+    pen,
     days: {
       ...data.days,
       [date]: {
         ...day,
         focused: (day.focused || 0) + timer.duration,
         sessions: (day.sessions || 0) + 1,
+        focusLog: [
+          ...(day.focusLog ?? []),
+          {
+            minutes: timer.duration,
+            buddy: pen.last!.name,
+            coins: pen.last!.coins,
+            hour: new Date(timer.end).getHours(),
+          },
+        ],
       },
     },
   };

@@ -16,6 +16,14 @@ Choose a face, select energy and save. Energy 1–2 suggests one priority and 10
 
 Use Planner to select another date, review notes or schedule tasks. Finished sessions count toward Pip’s totals even if the browser was closed when the timer ended.
 
+## Progress, calendar and timer
+
+Progress is a separate navigation destination. Insights covers rolling 7-day, 30-day and 12-month periods, plus all time. The arrows move one period. Mood and energy are averaged independently across answered ratings only. Older focus totals remain available, but per-session buddy, coin and finish-time records start with this version.
+
+Achievements shows all 20 goals. Unlock dates reflect when this version first recognized the goal, including goals met using older records. Earned goals survive edits. You can mark a task as self-care in the task editor.
+
+In Planner, switch between Week and Month without losing the selected date. In Focus, picking an unfinished task sets the session length to its estimated minutes. Use the minus and plus buttons before starting to adjust a minute at a time without editing the estimate. Free focus returns to the day's duration.
+
 ## Study buddies
 
 New profiles meet Pip once before the first check-in. Existing profiles keep their history: previous completed minutes and sessions are credited to Pip once. Every completed focus minute earns 2.5 coins, with half coins saved toward the next session. Resetting an unfinished timer gives no reward. Every buddy earns at the same rate.

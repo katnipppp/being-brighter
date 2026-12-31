@@ -10,6 +10,8 @@ import {
   HeartPulse,
   Check,
   Plus,
+  Minus,
+  ChartNoAxesCombined,
   CircleCheckBig,
   SlidersHorizontal,
   Play,
@@ -32,6 +34,9 @@ import { starter, catalog } from "../pets";
 import { Animal } from "./animals";
 import { Buddies, Rewards, WelcomePet } from "./buddies";
 import "./pets.css";
+import "./progress.css";
+import { Progress } from "./progress";
+import { recordAwards, monthGrid, moveMonth } from "../progress";
 import {
   key,
   shift,
@@ -51,6 +56,7 @@ const tabs = [
   ["Home", House],
   ["Planner", CalendarDays],
   ["Focus", Timer],
+  ["Progress", ChartNoAxesCombined],
   ["Buddies", PawPrint],
 ] as const;
 type Tab = (typeof tabs)[number][0];
@@ -149,11 +155,13 @@ function Dashboard({
   const [now, setNow] = useState(0);
   const [tab, setTab] = useState<Tab>("Home");
   const [selected, setSelected] = useState("");
+  const [monthly, setMonthly] = useState(false);
   const [modal, setModal] = useState<Modal>();
   const [draft, setDraft] = useState<Entry>(blank);
   const [task, setTask] = useState<Task>();
   const [all, setAll] = useState(false);
   const [focusTask, setFocusTask] = useState("");
+  const [override, setOverride] = useState<number>();
   const [name, setName] = useState("");
   const today = key(new Date(now));
   const date = tab === "Planner" && selected ? selected : today;
@@ -161,7 +169,10 @@ function Dashboard({
   const entry = day.entry;
   const plan = suggestion(entry);
   const timer = data?.timer;
-  const duration = timer?.duration ?? day.minutes ?? plan.minutes;
+  const chosen = day.tasks.find((t) => !t.done && t.id === focusTask);
+  const duration =
+    timer?.duration ??
+    (chosen ? (override ?? chosen.minutes) : (day.minutes ?? plan.minutes));
   const left = timer ? remaining(timer, now) : duration * 60;
   const running = !!timer?.end;
   const close = () => setModal(undefined);
@@ -202,6 +213,12 @@ function Dashboard({
     };
   }, []);
   useEffect(() => {
+    if (data) {
+      const next = recordAwards(data, today);
+      if (next !== data) setData(next);
+    }
+  }, [data, today]);
+  useEffect(() => {
     if (!data || error) return;
     try {
       localStorage.setItem(storage, JSON.stringify(data));
@@ -229,6 +246,10 @@ function Dashboard({
   }
   function save(changes: Partial<Day>) {
     update({ days: { ...profile.days, [date]: { ...day, ...changes } } });
+  }
+  function setDuration(minutes: number) {
+    if (chosen) setOverride(minutes);
+    else save({ minutes });
   }
   function go(next: Tab, when = "") {
     setTab(next);
@@ -265,7 +286,7 @@ function Dashboard({
         duration,
         left: seconds,
         end: running ? null : time + seconds * 1000,
-        task: timer?.task ?? focusTask,
+        task: timer?.task ?? chosen?.title ?? "",
         buddy: timer?.buddy ?? profile.pen.active,
       },
     });
@@ -285,6 +306,7 @@ function Dashboard({
   const visible = compact ? priorities : tasks;
   const hour = new Date(now).getHours();
   const weekStart = shift(date, -((localDate(date).getDay() + 6) % 7));
+  const showMonth = tab === "Planner" && monthly;
   const pen = data.pen;
   const buddy = timer?.buddy ?? pen.active;
   const animal = <Animal name={buddy} friend={pen.friends[buddy]} />;
@@ -485,11 +507,34 @@ function Dashboard({
       )}
       <div className="clock">
         <div>
-          <strong role="timer">
-            {digits(Math.floor(left / 60))}:{digits(left % 60)}
-          </strong>
+          <div className={"adjust" + (duration >= 100 ? " long" : "")}>
+            {!timer && (
+              <button
+                className="icon"
+                aria-label="Decrease by one minute"
+                disabled={duration <= 1}
+                onClick={() => setDuration(duration - 1)}
+              >
+                <Minus size={19} />
+              </button>
+            )}
+            <strong role="timer">
+              {digits(Math.floor(left / 60))}:{digits(left % 60)}
+            </strong>
+            {!timer && (
+              <button
+                className="icon"
+                aria-label="Increase by one minute"
+                disabled={duration >= 1440}
+                onClick={() => setDuration(duration + 1)}
+              >
+                <Plus size={19} />
+              </button>
+            )}
+          </div>
           <p>
             {timer?.task ||
+              (!timer && chosen?.title) ||
               (!timer
                 ? "Focus with " + buddy
                 : running
@@ -503,14 +548,19 @@ function Dashboard({
         <label>
           What are you working on?
           <select
-            value={focusTask}
-            onChange={(e) => setFocusTask(e.target.value)}
+            value={chosen?.id ?? ""}
+            onChange={(e) => {
+              setFocusTask(e.target.value);
+              setOverride(undefined);
+            }}
           >
             <option value="">Free focus</option>
             {tasks
               .filter((t) => !t.done)
               .map((t) => (
-                <option key={t.id}>{t.title}</option>
+                <option key={t.id} value={t.id}>
+                  {t.title}
+                </option>
               ))}
           </select>
         </label>
@@ -545,6 +595,16 @@ function Dashboard({
 
   const week = (
     <section className="card week">
+      {tab === "Planner" && (
+        <div className="segment calendar-mode">
+          <button aria-pressed={!monthly} onClick={() => setMonthly(false)}>
+            Week
+          </button>
+          <button aria-pressed={monthly} onClick={() => setMonthly(true)}>
+            Month
+          </button>
+        </div>
+      )}
       <div className="row">
         <h2>
           <span className="badge">
@@ -559,9 +619,16 @@ function Dashboard({
             {[-7, 7].map((n) => (
               <button
                 className="icon"
-                aria-label={n < 0 ? "Previous week" : "Next week"}
+                aria-label={
+                  (n < 0 ? "Previous " : "Next ") +
+                  (showMonth ? "month" : "week")
+                }
                 key={n}
-                onClick={() => setSelected(shift(date, n))}
+                onClick={() =>
+                  setSelected(
+                    showMonth ? moveMonth(date, n / 7) : shift(date, n),
+                  )
+                }
               >
                 {n < 0 ? <ChevronLeft /> : <ChevronRight />}
               </button>
@@ -577,19 +644,35 @@ function Dashboard({
           </button>
         )}
       </div>
-      <div className="weekdays">
-        {Array.from({ length: 7 }, (_, i) => {
-          const d = shift(weekStart, i),
-            record = data.days[d],
+      <div className={showMonth ? "weekdays month-grid" : "weekdays"}>
+        {showMonth &&
+          ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => (
+            <small key={d}>{d}</small>
+          ))}
+        {(showMonth
+          ? monthGrid(date)
+          : Array.from({ length: 7 }, (_, i) => shift(weekStart, i))
+        ).map((d) => {
+          const record = data.days[d],
             m = record?.entry?.mood;
           return (
             <button
               key={d}
+              className={
+                showMonth && d.slice(0, 7) !== date.slice(0, 7)
+                  ? "outside"
+                  : d === today
+                    ? "today"
+                    : ""
+              }
               aria-label={format(d) + (m ? " " + moods[m - 1] : "")}
               aria-current={date === d ? "date" : undefined}
-              onClick={() => go("Planner", d)}
+              onClick={() =>
+                tab === "Planner" ? setSelected(d) : go("Planner", d)
+              }
             >
-              {format(d, { weekday: tab === "Planner" ? "short" : "narrow" })}
+              {!showMonth &&
+                format(d, { weekday: tab === "Planner" ? "short" : "narrow" })}
               <span>
                 {m && tab !== "Planner" ? (
                   <Face value={m} />
@@ -753,6 +836,7 @@ function Dashboard({
           </div>
         )}
         {focusPage && <div className="single narrow">{focus}</div>}
+        {tab === "Progress" && <Progress data={data} today={today} />}
         {tab === "Buddies" && (
           <Buddies
             pen={pen}
@@ -863,6 +947,16 @@ function Dashboard({
               />{" "}
               Prioritize this task
             </label>
+            <label className="inline">
+              <input
+                type="checkbox"
+                checked={!!task.selfCare}
+                onChange={(e) =>
+                  setTask({ ...task, selfCare: e.target.checked })
+                }
+              />
+              Self-care task
+            </label>
             <button className="primary" disabled={!task.title.trim()}>
               {task.id ? "Save changes" : "Add to plan"}
             </button>
@@ -890,7 +984,7 @@ function Dashboard({
                 key={m}
                 aria-pressed={duration === m}
                 onClick={() => {
-                  save({ minutes: m });
+                  setDuration(m);
                   close();
                 }}
               >
@@ -901,9 +995,7 @@ function Dashboard({
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              save({
-                minutes: Number(new FormData(e.currentTarget).get("minutes")),
-              });
+              setDuration(Number(new FormData(e.currentTarget).get("minutes")));
               close();
             }}
           >
@@ -914,7 +1006,7 @@ function Dashboard({
                 type="number"
                 required
                 min={1}
-                max={180}
+                max={1440}
                 defaultValue={duration}
               />
             </label>
