@@ -1,0 +1,16 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Being Brighter: Start app",
+			"type": "shell",
+			"command": "npm run dev -- --hostname 127.0.0.1 --port 3000",
+			"windows": {
+				"command": "npm.cmd run dev -- --hostname 127.0.0.1 --port 3000",
+				"options": { "env": { "PATH": "${env:LOCALAPPDATA}\\Programs\\node-v24.24.0-win-x64;${env:PATH}" } }
+			},
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}
