@@ -1,3 +1,4 @@
+import { starter, reward, type Pen } from "./pets.ts";
 export type Task = {
   id: string;
   title: string;
@@ -15,12 +16,18 @@ export type Day = {
   priorities?: string[];
 };
 export type Timer = {
+  buddy?: string;
   duration: number;
   left: number;
   end: number | null;
   task: string;
 };
-export type Data = { name: string; days: Record<string, Day>; timer?: Timer };
+export type Data = {
+  name: string;
+  days: Record<string, Day>;
+  timer?: Timer;
+  pen: Pen;
+};
 
 export function key(date: Date) {
   return [
@@ -46,7 +53,11 @@ export function initial(today: string): Data {
     priority: i === 0,
     done: false,
   }));
-  return { name: "Linda", days: { [today]: { tasks } } };
+  return {
+    name: "Linda",
+    days: { [today]: { tasks } },
+    pen: starter(today, {}, false),
+  };
 }
 export function suggestion(entry?: Entry) {
   const energy = entry?.energy || entry?.mood || 3;
@@ -91,6 +102,11 @@ export function finish(data: Data, now: number): Data {
   return {
     ...data,
     timer: undefined,
+    pen: reward(
+      data.pen ?? starter(date, data.days, true),
+      timer.buddy ?? "Pip",
+      timer.duration,
+    ),
     days: {
       ...data.days,
       [date]: {

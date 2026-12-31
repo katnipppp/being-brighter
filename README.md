@@ -16,6 +16,14 @@ Choose a face, select energy and save. Energy 1–2 suggests one priority and 10
 
 Use Planner to select another date, review notes or schedule tasks. Finished sessions count toward Pip’s totals even if the browser was closed when the timer ended.
 
+## Study buddies
+
+New profiles meet Pip once before the first check-in. Existing profiles keep their history: previous completed minutes and sessions are credited to Pip once. Every completed focus minute earns 2.5 coins, with half coins saved toward the next session. Resetting an unfinished timer gives no reward. Every buddy earns at the same rate.
+
+Open **Buddies → Shop** to welcome a new friend. Select a buddy in the pen or collection to see their history and choose them for future sessions. The current session keeps its original buddy until it finishes or resets. Under **Customize**, preview scenes by name and use coins to buy environments and decorations.
+
+Friendship starts at level 1. The first level takes 30 minutes, then each step takes 1.5 times as long (rounded, up to 120 minutes per level). Rewards unlock at levels 3, 5, 10, 15 and 20. Accessories and glow settings live on each buddy's profile. Taking time off never costs friendship. Coins, buddies and customizations stay in the same browser profile as the planner and are erased with its local data.
+
 ## Privacy and scope
 
 This is a local prototype, not a monitored or clinical service. The authentication API handles credentials and sessions only. Plans, focus history and check-ins are stored unencrypted in this browser profile’s local storage on the current origin. Sign-out does not erase or secure this local history. Clearing site data loses it. Use fictional entries on shared devices. Clearing local data does not delete the server account.

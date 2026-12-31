@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   House,
   CalendarDays,
@@ -17,18 +17,21 @@ import {
   RotateCcw,
   ChevronRight,
   ChevronLeft,
-  X,
   Star,
   Trash2,
   ArrowUpRight,
   Leaf,
   Pencil,
   Sprout,
-  BookOpen,
   Coffee,
   Clock3,
 } from "lucide-react";
-import { Face, Logo, Meadow, moods, Books, Pip } from "./art";
+import { Face, Logo, Meadow, moods, Books } from "./art";
+import { Dialog } from "./dialog";
+import { starter, catalog } from "../pets";
+import { Animal } from "./animals";
+import { Buddies, Rewards, WelcomePet } from "./buddies";
+import "./pets.css";
 import {
   key,
   shift,
@@ -64,43 +67,6 @@ const format = (
   },
 ) => localDate(day).toLocaleDateString("en-US", options);
 const digits = (n: number) => String(n).padStart(2, "0");
-
-function Dialog({
-  title,
-  close,
-  children,
-}: {
-  title: string;
-  close: () => void;
-  children: React.ReactNode;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const el = ref.current!;
-    el.showModal();
-    return () => el.close();
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      onCancel={close}
-      aria-labelledby="modal-title"
-      onClick={(e) => {
-        if (e.target === ref.current) close();
-      }}
-    >
-      <div className="dialog-body">
-        <div className="row">
-          <h2 id="modal-title">{title}</h2>
-          <button className="icon" aria-label="Close" onClick={close}>
-            <X />
-          </button>
-        </div>
-        {children}
-      </div>
-    </dialog>
-  );
-}
 
 function Faces({
   value,
@@ -210,7 +176,9 @@ function Dashboard({
     setNow(time);
     try {
       const saved = localStorage.getItem(storage);
-      setData(saved ? JSON.parse(saved) : start);
+      const loaded: Data = saved ? JSON.parse(saved) : start;
+      loaded.pen ??= starter(key(new Date(time)), loaded.days, true);
+      setData(loaded);
     } catch {
       setError(true);
       setData(start);
@@ -219,9 +187,7 @@ function Dashboard({
     function sync(event: StorageEvent) {
       if (event.key !== storage) return;
       try {
-        setData(
-          event.newValue ? JSON.parse(event.newValue) : { name: "", days: {} },
-        );
+        setData(event.newValue ? JSON.parse(event.newValue) : start);
       } catch {
         setError(true);
       }
@@ -300,6 +266,7 @@ function Dashboard({
         left: seconds,
         end: running ? null : time + seconds * 1000,
         task: timer?.task ?? focusTask,
+        buddy: timer?.buddy ?? profile.pen.active,
       },
     });
   }
@@ -318,8 +285,12 @@ function Dashboard({
   const visible = compact ? priorities : tasks;
   const hour = new Date(now).getHours();
   const weekStart = shift(date, -((localDate(date).getDay() + 6) % 7));
-  const days = Object.values(data.days);
-  const total = days.reduce((n, d) => n + (d.focused || 0), 0);
+  const pen = data.pen;
+  const buddy = timer?.buddy ?? pen.active;
+  const animal = <Animal name={buddy} friend={pen.friends[buddy]} />;
+  const meet = !pen.met ? (
+    <WelcomePet close={() => update({ pen: { ...pen, met: true } })} />
+  ) : null;
   const preview = suggestion(draft);
   const greeting = hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening";
   const firstName = data.name.trim().split(/\s+/)[0];
@@ -340,6 +311,7 @@ function Dashboard({
   if (tab === "Home" && !entry && skipped !== today && !timer && !modal) {
     return (
       <Opening help={help}>
+        {meet}
         <section className="question">
           <Logo />
           <h1>How was your day?</h1>
@@ -491,13 +463,25 @@ function Dashboard({
         )}
       </div>
       {focusPage && (
-        <svg
-          className="companion"
-          viewBox="0 0 190 200"
-          aria-label="Pip reading"
-        >
-          <Pip />
+        <svg className="companion" viewBox="-5 -16 200 216" aria-label={buddy}>
+          {animal}
         </svg>
+      )}
+      {focusPage && <p>“{catalog.find(([n]) => n === buddy)?.[3]}”</p>}
+      {focusPage && !timer && (
+        <label>
+          Study buddy
+          <select
+            value={buddy}
+            onChange={(e) =>
+              update({ pen: { ...pen, active: e.target.value } })
+            }
+          >
+            {Object.keys(pen.friends).map((n) => (
+              <option key={n}>{n}</option>
+            ))}
+          </select>
+        </label>
       )}
       <div className="clock">
         <div>
@@ -507,9 +491,9 @@ function Dashboard({
           <p>
             {timer?.task ||
               (!timer
-                ? "Focus with Pip"
+                ? "Focus with " + buddy
                 : running
-                  ? "Pip’s focusing with you"
+                  ? buddy + " is focusing with you"
                   : "Paused")}
           </p>
         </div>
@@ -643,6 +627,7 @@ function Dashboard({
 
   return (
     <>
+      {meet}
       <header>
         <div className="bar">
           <button className="logo" onClick={() => go("Home")}>
@@ -689,7 +674,7 @@ function Dashboard({
         {tab === "Home" && (
           <>
             <section className="hero">
-              <Meadow />
+              <Meadow>{animal}</Meadow>
               <div className="intro">
                 <div className="date">
                   <CalendarDays size={16} />
@@ -769,37 +754,13 @@ function Dashboard({
         )}
         {focusPage && <div className="single narrow">{focus}</div>}
         {tab === "Buddies" && (
-          <div className="single">
-            <h1>Study buddies</h1>
-            <section className="hero buddy">
-              <Meadow />
-              <div className="intro">
-                <div className="date">
-                  <PawPrint size={18} />
-                  Your buddy
-                </div>
-                <h1>Pip</h1>
-                <p>Here for every little step.</p>
-              </div>
-            </section>
-            <section className="card">
-              <h2>
-                <BookOpen />
-                Your time with Pip
-              </h2>
-              <p>
-                {total} {total === 1 ? "minute" : "minutes"} together ·{" "}
-                Sessions: {days.reduce((n, d) => n + (d.sessions || 0), 0)}
-              </p>
-              <p>
-                Pip joins you for every focus session. Take breaks whenever you
-                need them. Your progress stays right here.
-              </p>
-              <button className="primary" onClick={() => go("Focus")}>
-                {timer ? "View timer" : "Focus with Pip"}
-              </button>
-            </section>
-          </div>
+          <Buddies
+            pen={pen}
+            today={today}
+            change={(pen) => update({ pen })}
+            busy={!!timer}
+            focus={() => go("Focus")}
+          />
         )}
       </main>
 
@@ -1009,14 +970,14 @@ function Dashboard({
       {modal === "clear" && (
         <Dialog title="Clear all data?" close={close}>
           <p>
-            This permanently removes your name, plans, check-ins and timer
-            history from this browser.{" "}
+            This permanently removes your name, buddies, coins, plans, check-ins
+            and timer history from this browser.{" "}
             {user && "Your sign-in account will remain."}
           </p>
           <button
             className="danger"
             onClick={() => {
-              setData({ name: "", days: {} });
+              setData({ name: "", days: {}, pen: starter(today, {}, true) });
               setFocusTask("");
               setDraft(blank);
               setTask(undefined);
@@ -1033,6 +994,7 @@ function Dashboard({
       )}
       {modal === "complete" && (
         <Dialog title="Session complete" close={close}>
+          <Rewards pen={pen} />
           <p>
             <Coffee /> Nice work. How about a stretch or a glass of water?
           </p>

@@ -111,7 +111,7 @@ export function Pip() {
   );
 }
 
-export function Meadow() {
+export function Meadow({ children }: { children?: React.ReactNode }) {
   return (
     <svg className="meadow" viewBox="0 0 800 224" aria-hidden>
       <defs>
@@ -206,9 +206,7 @@ export function Meadow() {
       />
       <use href="#spray" transform="translate(789 218) scale(-.7 .7)" />
       <use href="#spray" transform="translate(389 190) scale(-.43 .43)" />
-      <g transform="translate(392 13)">
-        <Pip />
-      </g>
+      <g transform="translate(392 13)">{children ?? <Pip />}</g>
       <g transform="translate(616 165)" stroke="#6d542f" strokeWidth="2">
         <ellipse
           cy="21"

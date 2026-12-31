@@ -1,0 +1,369 @@
+.buddies {
+  gap: 18px;
+  max-width: 850px;
+}
+.coin,
+.pet-card span,
+.milestones p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 750;
+}
+.coin {
+  background: #fff0c6;
+  color: #7b521a;
+  padding: 8px 13px;
+  border-radius: 99px;
+  white-space: nowrap;
+}
+.coin svg {
+  color: #bd7e1a;
+}
+.pen-frame,
+.pet-card,
+.pet-options,
+.study-with {
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 22px;
+  overflow: hidden;
+}
+.pen-frame .row {
+  padding: 14px 22px;
+}
+.buddies .text {
+  margin-top: 0;
+}
+.habitat {
+  position: relative;
+  isolation: isolate;
+}
+.terrain {
+  width: 100%;
+  height: auto;
+}
+.resident {
+  position: absolute;
+  transform: translateX(-50%);
+  display: block;
+  animation: stroll 15s ease-in-out infinite;
+}
+.resident > svg {
+  width: 100%;
+  overflow: visible;
+  transform-origin: center bottom;
+  animation: amble 5s infinite ease-in-out;
+  animation-delay: inherit;
+}
+.resident span {
+  position: absolute;
+  top: 95%;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: clamp(10px, 1.4vw, 14px);
+  padding: 1px 8px;
+  background: #fffdf1ee;
+  box-shadow: 0 2px 4px #18302816;
+  border-radius: 20px;
+}
+.resident.hop > svg {
+  animation-name: bounce-buddy;
+}
+.resident:is(:focus, :hover),
+.resident:is(:focus, :hover) > svg {
+  animation-play-state: paused;
+  z-index: 1;
+}
+.resident:hover span {
+  background: #fff0c6;
+}
+.radiant {
+  filter: drop-shadow(0 0 7px #ffc537) drop-shadow(0 0 2px white);
+}
+@keyframes stroll {
+  0%,
+  100% {
+    transform: translateX(-58%);
+  }
+  40%,
+  58% {
+    transform: translateX(-39%);
+  }
+}
+@keyframes amble {
+  0%,
+  45%,
+  100% {
+    transform: rotate(0);
+  }
+  10%,
+  30% {
+    transform: rotate(-4deg) translateY(-2%);
+  }
+  20%,
+  40% {
+    transform: rotate(4deg);
+  }
+  70% {
+    transform: scaleY(0.95);
+  }
+}
+@keyframes bounce-buddy {
+  0%,
+  42%,
+  66%,
+  100% {
+    transform: none;
+  }
+  50%,
+  61% {
+    transform: translateY(-9%) rotate(4deg);
+  }
+  56% {
+    transform: scaleY(0.91);
+  }
+}
+.study-with {
+  padding: 12px 20px;
+  justify-content: flex-start;
+}
+.study-with > svg {
+  width: 58px;
+}
+.study-with p {
+  font-size: 14px;
+}
+.study-with button {
+  margin-left: auto;
+}
+.pet-switch {
+  display: flex;
+  padding: 5px;
+  background: #ebeee5;
+  border-radius: 16px;
+}
+.pet-switch button {
+  flex: 1;
+  padding: 11px 4px;
+  border-radius: 13px;
+  color: #58695d;
+  font-size: 15px;
+}
+.pet-switch [aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 4px #39462912;
+  color: var(--green);
+}
+.pet-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.pet-card {
+  position: relative;
+  flex-direction: column;
+  gap: 4px;
+  padding: 15px 6px;
+  min-width: 0;
+}
+.pet-card:hover,
+.pet-card.chosen {
+  border-color: #77a585;
+  background: #f4faef;
+}
+.pet-card > svg:first-child {
+  width: 70%;
+  max-width: 120px;
+}
+.pet-card strong {
+  font: 550 21px var(--serif);
+}
+.pet-card small {
+  color: var(--muted);
+}
+.pet-card span {
+  margin-top: 6px;
+}
+.pet-card span:not(.coin) {
+  color: var(--green);
+}
+.selected-pet {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  color: var(--green);
+}
+.pet-intro {
+  text-align: center;
+  padding-bottom: 12px;
+}
+.pet-intro > svg {
+  width: 132px;
+  margin: 6px auto;
+}
+.pet-intro p {
+  margin: 12px 0;
+}
+.milestones {
+  margin-top: 16px;
+}
+.milestones summary {
+  cursor: pointer;
+  font-weight: bold;
+}
+.milestones p {
+  display: flex;
+  margin-top: 8px;
+}
+progress {
+  width: 100%;
+  accent-color: var(--green);
+}
+.pet-options .row {
+  padding: 12px 17px;
+  border-bottom: 1px solid var(--line);
+}
+.pet-options .row:last-child {
+  border: 0;
+}
+.pet-options .add:has(.coin) {
+  padding: 0;
+}
+.swatch {
+  width: 27px;
+  height: 27px;
+  border-radius: 50%;
+  background: linear-gradient(#bde9f1 50%, #9ec893 50%);
+}
+.scene1 {
+  background: linear-gradient(#ffdae1 50%, #edafbb 50%);
+}
+.scene2 {
+  background: linear-gradient(#63cdd3 50%, #f9df9e 50%);
+}
+.scene3 {
+  background: linear-gradient(#9cb9cf 50%, #dcebf7 50%);
+}
+.scene4 {
+  background: linear-gradient(#272958 50%, #667ea1 50%);
+}
+@media (max-width: 710px) {
+  .buddies {
+    gap: 14px;
+  }
+  .buddies > .row {
+    flex-wrap: nowrap;
+  }
+  .buddies > .row h1 {
+    font-size: 27px;
+  }
+  .pet-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .study-with,
+  .pen-frame .row,
+  .pet-options .row {
+    padding: 11px 12px;
+    font-size: 14px;
+  }
+  .study-with > svg {
+    width: 40px;
+  }
+  .study-with p,
+  .pet-switch button,
+  .buddies .text,
+  .study-with .add,
+  .coin {
+    font-size: 12px;
+  }
+  .coin {
+    padding: 7px 9px;
+  }
+  .resident span {
+    font-size: 9px;
+    padding: 0 3px;
+  }
+  .pet-switch button {
+    gap: 4px;
+  }
+  .pet-switch svg {
+    width: 14px;
+  }
+  .buddies .row {
+    gap: 6px;
+  }
+  .study-with .add {
+    max-width: 40%;
+  }
+  .terrain {
+    height: 60vw;
+    max-height: 320px;
+  }
+  .habitat svg.terrain {
+    width: 100%;
+  }
+}
+.solo .resident {
+  animation-name: explore;
+  animation-duration: 26s;
+}
+.crowded .resident:not(:hover, :focus) span {
+  display: none;
+}
+.resident:before {
+  content: "♥";
+  position: absolute;
+  top: -10%;
+  left: 82%;
+  font-size: clamp(13px, 2vw, 22px);
+  opacity: 0;
+  color: #d95b60;
+  text-shadow: 0 0 2px white;
+  animation: affection 15s infinite;
+  animation-delay: inherit;
+}
+.resident:hover:before {
+  animation: none;
+  opacity: 1;
+}
+@keyframes affection {
+  0%,
+  38%,
+  62%,
+  100% {
+    opacity: 0;
+  }
+  43%,
+  53% {
+    opacity: 1;
+    transform: translateY(-30%);
+  }
+}
+@keyframes explore {
+  0%,
+  100% {
+    transform: translateX(-50%);
+  }
+  22%,
+  32% {
+    transform: translate(-137%, -15%) scale(0.89);
+  }
+  53%,
+  62% {
+    transform: translate(-43%, 9%) scale(1.06);
+  }
+  82%,
+  88% {
+    transform: translate(38%, -13%) scale(0.91);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .resident,
+  .resident > svg,
+  .resident:before {
+    animation: none;
+  }
+}
