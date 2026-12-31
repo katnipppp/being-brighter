@@ -159,15 +159,39 @@ export default function App() {
       </AccountGate>
       {support && (
         <Dialog title="Support" close={() => setSupport(false)}>
+          <h3>988 Suicide &amp; Crisis Lifeline</h3>
           <p>
-            Being Brighter is a planning tool, not a crisis service. Nobody
-            monitors your check-ins.
+            In the United States and its territories, you can reach a crisis
+            counselor if you’re thinking about suicide or experiencing emotional
+            distress.
           </p>
+          <div className="actions">
+            <a
+              className="primary"
+              href="tel:988?oai_link_source=model_response_hotline"
+            >
+              Call 988
+            </a>
+            <a
+              className="primary"
+              href="sms:988?oai_link_source=model_response_hotline"
+            >
+              Text 988
+            </a>
+          </div>
+          <a
+            className="primary"
+            href="https://988lifeline.org/chat/?oai_link_source=model_response_hotline"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Chat with 988 <ArrowUpRight size={17} />
+          </a>
           <p>
             If you’re in immediate danger, contact your local emergency
-            services. If you’d like to talk to someone, you can find support by
-            country.
+            services.
           </p>
+          <p>Outside the U.S.? Find support by country below.</p>
           <a
             className="primary"
             href="https://findahelpline.com/"
@@ -176,6 +200,10 @@ export default function App() {
           >
             Find a Helpline <ArrowUpRight size={17} />
           </a>
+          <small>
+            Being Brighter is a planning tool, not a crisis service. Nobody
+            monitors your check-ins.
+          </small>
         </Dialog>
       )}
     </>

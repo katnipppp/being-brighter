@@ -25,7 +25,7 @@ textarea {
   color: inherit;
 }
 button,
-a.primary {
+:where(a.primary) {
   cursor: pointer;
   border: 0;
   background: none;
@@ -444,6 +444,15 @@ main {
 }
 .primary:hover {
   background: #25583f;
+}
+dialog a.primary {
+  background: var(--light);
+  color: var(--ink);
+  border: 1px solid var(--green);
+}
+dialog a.primary:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--green) 12%, var(--light));
+  text-decoration: underline;
 }
 .actions {
   gap: 10px;

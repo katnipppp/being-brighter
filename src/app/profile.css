@@ -84,7 +84,7 @@ body[data-theme]:not([data-theme="Soft sage"]) {
   background: color-mix(in srgb, var(--light) 40%, white);
 }
 body[data-theme]:not([data-theme="Soft sage"])
-  :is(.primary, .checkbox[aria-checked="true"]) {
+  :is(button.primary, .checkbox[aria-checked="true"]) {
   background: var(--green);
 }
 body[data-theme]:not([data-theme="Soft sage"])
