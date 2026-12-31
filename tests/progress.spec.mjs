@@ -7,8 +7,9 @@ test("calendar views, task estimate, insights and permanent achievements", async
   await page.clock.install({ time: new Date(2026, 8, 10, 10, 0) });
   await page.goto("/");
   await click("Continue as guest");
-  await click("Hi, Pip!");
+  await click("Continue");
   await click("Okay");
+  await click("Hi, Pip!");
   await click("Planner");
   await click("Month");
   await expect(page.locator(".month-grid button")).toHaveCount(35);

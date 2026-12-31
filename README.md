@@ -1,4 +1,4 @@
-# Being Brighter
+﻿# Being Brighter
 
 A mobile-first planner with a daily check-in and a focus timer featuring Pip. Built with Next.js, React, TypeScript and original SVG illustrations.
 
@@ -26,7 +26,7 @@ In Planner, switch between Week and Month without losing the selected date. In F
 
 ## Study buddies
 
-New profiles meet Pip once before the first check-in. Existing profiles keep their history: previous completed minutes and sessions are credited to Pip once. Every completed focus minute earns 2.5 coins, with half coins saved toward the next session. Resetting an unfinished timer gives no reward. Every buddy earns at the same rate.
+New profiles meet Pip once after saving their first daily check-in. Skipping postpones the introduction. Existing profiles keep their history: previous completed minutes and sessions are credited to Pip once. Every completed focus minute earns 2.5 coins, with half coins saved toward the next session. Resetting an unfinished timer gives no reward. Every buddy earns at the same rate.
 
 Open **Buddies → Shop** to welcome a new friend. Select a buddy in the pen or collection to see their history and choose them for future sessions. The current session keeps its original buddy until it finishes or resets. Under **Customize**, preview scenes by name and use coins to buy environments and decorations.
 

@@ -1,3 +1,50 @@
+.goal-options {
+  display: grid;
+  gap: 9px;
+  margin: 16px 0;
+}
+.goal-options button {
+  justify-content: space-between;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #dae3d8;
+  font-size: 15px;
+}
+.goal-options button[aria-pressed="true"],
+.goal-options button:hover {
+  background: var(--light);
+  border-color: var(--green);
+}
+.goal-options span {
+  display: grid;
+  place-items: center;
+  width: 21px;
+  height: 21px;
+  border: 1px solid #9bad9f;
+  border-radius: 7px;
+  flex: none;
+}
+.goal-options [aria-pressed="true"] span {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.opening .goal-setup {
+  text-align: center;
+}
+.opening .goal-setup > small {
+  margin-top: 0;
+  color: var(--green);
+  font-weight: 750;
+}
+.opening .goal-setup > p {
+  margin-top: 0;
+}
+.opening .goal-setup .guest {
+  padding-bottom: 0;
+}
 .opening {
   position: relative;
   isolation: isolate;

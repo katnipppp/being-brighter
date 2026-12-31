@@ -8,7 +8,7 @@ test("earn coins, welcome Moss, equip a scene and reload", async ({
   await page.clock.install({ time: new Date(2026, 8, 10, 10, 0) });
   await page.goto("/");
   await click("Continue as guest");
-  await click("Hi, Pip!");
+  await click("Continue");
   await click("Skip for now");
   await click("Set focus duration");
   await page.getByLabel("Custom minutes").fill("120");

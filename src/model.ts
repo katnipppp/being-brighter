@@ -25,6 +25,7 @@ export type Timer = {
   task: string;
 };
 export type Data = {
+  goals?: string[];
   name: string;
   days: Record<string, Day>;
   timer?: Timer;

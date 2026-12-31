@@ -97,6 +97,50 @@ function Faces({
   );
 }
 
+const goalOptions = [
+  "Feel calmer day to day",
+  "Build a steady routine",
+  "Study with more focus",
+  "Understand my moods",
+];
+
+function GoalChoices({
+  values,
+  change,
+}: {
+  values: string[];
+  change: (next: string[]) => void;
+}) {
+  return (
+    <div
+      className="goal-options"
+      role="group"
+      aria-label="What would you like help with?"
+    >
+      {goalOptions.map((goal) => {
+        const selected = values.includes(goal);
+        return (
+          <button
+            key={goal}
+            type="button"
+            aria-pressed={selected}
+            onClick={() =>
+              change(
+                selected
+                  ? values.filter((item) => item !== goal)
+                  : [...values, goal],
+              )
+            }
+          >
+            {goal}
+            <span>{selected && <Check size={16} />}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 export default function App() {
   const [support, setSupport] = useState(false);
   const help = () => setSupport(true);
@@ -163,6 +207,7 @@ function Dashboard({
   const [focusTask, setFocusTask] = useState("");
   const [override, setOverride] = useState<number>();
   const [name, setName] = useState("");
+  const [goals, setGoals] = useState<string[]>([]);
   const today = key(new Date(now));
   const date = tab === "Planner" && selected ? selected : today;
   const day: Day = data?.days[date] ?? { tasks: [] };
@@ -310,7 +355,28 @@ function Dashboard({
   const pen = data.pen;
   const buddy = timer?.buddy ?? pen.active;
   const animal = <Animal name={buddy} friend={pen.friends[buddy]} />;
-  const meet = !pen.met ? (
+  if (!pen.met && data.goals === undefined) {
+    return (
+      <Opening help={help}>
+        <section className="card account goal-setup">
+          <small>Welcome to Being Brighter</small>
+          <h1>What would you like help with?</h1>
+          <p>
+            Choose any that fit. You can change these later in Profile &amp;
+            privacy.
+          </p>
+          <GoalChoices values={goals} change={setGoals} />
+          <button className="primary" onClick={() => update({ goals })}>
+            Continue
+          </button>
+          <button className="guest" onClick={() => update({ goals: [] })}>
+            Skip for now
+          </button>
+        </section>
+      </Opening>
+    );
+  }
+  const meet = !pen.met && data.days[today]?.entry && !modal ? (
     <WelcomePet close={() => update({ pen: { ...pen, met: true } })} />
   ) : null;
   const preview = suggestion(draft);
@@ -333,7 +399,6 @@ function Dashboard({
   if (tab === "Home" && !entry && skipped !== today && !timer && !modal) {
     return (
       <Opening help={help}>
-        {meet}
         <section className="question">
           <Logo />
           <h1>How was your day?</h1>
@@ -740,6 +805,7 @@ function Dashboard({
               aria-label="Profile and privacy"
               onClick={() => {
                 setName(data.name);
+                setGoals(data.goals ?? []);
                 setModal("profile");
               }}
             >
@@ -1030,7 +1096,7 @@ function Dashboard({
             {user ? "Sign out" : "Back to welcome"}
           </button>
           {exitError && (
-            <p role="alert">Couldn?t sign out. Please try again.</p>
+            <p role="alert">Couldn’t sign out. Please try again.</p>
           )}
           <label>
             First name
@@ -1040,10 +1106,14 @@ function Dashboard({
               onChange={(e) => setName(e.target.value)}
             />
           </label>
+          <p>
+            <strong>What would you like help with?</strong>
+          </p>
+          <GoalChoices values={goals} change={setGoals} />
           <button
             className="primary"
             onClick={() => {
-              update({ name: name.trim() });
+              update({ name: name.trim(), goals });
               close();
             }}
           >
